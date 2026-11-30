@@ -59,6 +59,9 @@ from work still to run. No 1.0 version bump or release is part of this issue.
 [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52) — **Doing.**
 Build/history round trips now pass on published 0.32.1 for Local and a TLS-relayed
 agent, including controlled failures and log/history persistence after restart.
-The [qualification record](V1_QUALIFICATION.md) keeps exact scope, prior recovery
-results and remaining platform, recovery and visual checks separate. No 1.0
+Cold recovery now preserves configured/registered projects, histories, schedules
+and usable archives; 0.32.0 → 0.32.1 recovery, real due backups, negative safety
+checks and the narrow light/dark backup dialog also pass in disposable fixtures.
+The [qualification record](V1_QUALIFICATION.md) keeps exact scope and remaining
+platform/workflow and visual checks separate. No 1.0
 release is authorized by these individual passes.
