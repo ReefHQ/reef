@@ -5,7 +5,7 @@ services:
       context: ..
       dockerfile: Dockerfile
       args:
-        DOCKER_IMAGE: docker:29.9.2-cli
+        DOCKER_IMAGE: docker:29.10.1-cli
     image: reef:local
     labels:
       io.reef.instance: "true"

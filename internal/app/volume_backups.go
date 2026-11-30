@@ -22,7 +22,7 @@ import (
 
 // Helpers have no network, host binds, Docker socket or application secrets.
 // The archive is streamed to the Docker client's filesystem, not a daemon path.
-const backupHelperImage = "docker:29.9.2-cli"
+const backupHelperImage = "docker:29.10.1-cli"
 
 type VolumeBackups struct {
 	mu    sync.Mutex

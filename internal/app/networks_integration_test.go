@@ -38,7 +38,7 @@ func TestDockerNetworksIntegration(t *testing.T) {
 		t.Fatal(results)
 	}
 	docker("network", "create", other)
-	id := docker("run", "-d", "--name", name, "--network", other, "--entrypoint", "sh", "docker:29.9.2-cli", "-c", "sleep 120")
+	id := docker("run", "-d", "--name", name, "--network", other, "--entrypoint", "sh", "docker:29.10.1-cli", "-c", "sleep 120")
 	find := func() CatalogNetwork {
 		t.Helper()
 		rows, _, err := s.networks(ctx)

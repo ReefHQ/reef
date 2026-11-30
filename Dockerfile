@@ -1,6 +1,6 @@
 # Official multiarch images; versions can be adjusted for NAS engine compatibility.
 ARG GO_IMAGE=golang:1.27-alpine
-ARG DOCKER_IMAGE=docker:29.9.2-cli
+ARG DOCKER_IMAGE=docker:29.10.1-cli
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS build
 ARG TARGETOS=linux
 ARG TARGETARCH

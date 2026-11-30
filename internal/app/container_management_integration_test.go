@@ -55,7 +55,7 @@ func TestDockerStandaloneContainerIntegration(t *testing.T) {
 		}
 	}()
 	for _, spec := range []struct{ tag, extra string }{{oldTag, "LABEL io.reef.fixture=old\n"}, {newTag, "LABEL io.reef.fixture=new\n"}, {badTag, "HEALTHCHECK --interval=1s --timeout=1s --retries=1 CMD exit 1\n"}} {
-		docker("FROM docker:29.9.2-cli\nLABEL io.reefhq.standalone-test="+name+"\n"+spec.extra, "build", "--pull=false", "-q", "-t", spec.tag, "-")
+		docker("FROM docker:29.10.1-cli\nLABEL io.reefhq.standalone-test="+name+"\n"+spec.extra, "build", "--pull=false", "-q", "-t", spec.tag, "-")
 		images = append(images, docker("", "image", "inspect", "--format", "{{.Id}}", spec.tag))
 	}
 	docker("", "network", "create", name)

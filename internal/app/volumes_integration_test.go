@@ -60,8 +60,8 @@ func TestDockerVolumesIntegration(t *testing.T) {
 	if !row.Removable || row.Created == "" || row.Driver != "local" {
 		t.Fatal(row)
 	}
-	docker("run", "--rm", "--network", "none", "--mount", "type=volume,source="+name+",target=/fixture", "--entrypoint", "sh", "docker:29.9.2-cli", "-c", "printf reef-volume-marker > /fixture/marker")
-	docker("create", "--name", name, "--network", "none", "--mount", "type=volume,source="+name+",target=/fixture", "--entrypoint", "sh", "docker:29.9.2-cli", "-c", "true")
+	docker("run", "--rm", "--network", "none", "--mount", "type=volume,source="+name+",target=/fixture", "--entrypoint", "sh", "docker:29.10.1-cli", "-c", "printf reef-volume-marker > /fixture/marker")
+	docker("create", "--name", name, "--network", "none", "--mount", "type=volume,source="+name+",target=/fixture", "--entrypoint", "sh", "docker:29.10.1-cli", "-c", "true")
 	used := find(name)
 	if used.Removable || len(used.Containers) != 1 {
 		t.Fatal(used)
@@ -71,7 +71,7 @@ func TestDockerVolumesIntegration(t *testing.T) {
 	if results[0].OK || !results[1].OK {
 		t.Fatal(results)
 	}
-	if marker := docker("run", "--rm", "--network", "none", "--mount", "type=volume,source="+name+",target=/fixture,readonly", "--entrypoint", "cat", "docker:29.9.2-cli", "/fixture/marker"); marker != "reef-volume-marker" {
+	if marker := docker("run", "--rm", "--network", "none", "--mount", "type=volume,source="+name+",target=/fixture,readonly", "--entrypoint", "cat", "docker:29.10.1-cli", "/fixture/marker"); marker != "reef-volume-marker" {
 		t.Fatal("data changed")
 	}
 	docker("container", "rm", name)

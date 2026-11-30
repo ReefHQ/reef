@@ -21,7 +21,7 @@ func TestDockerStatisticsIntegration(t *testing.T) {
 	name := "reef-stats-test-" + fmt.Sprint(time.Now().UnixNano())
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	raw, err := exec.CommandContext(ctx, "docker", "run", "-d", "--name", name, "--network", "none", "--entrypoint", "sh", "docker:29.9.2-cli", "-c", "sleep 60").CombinedOutput()
+	raw, err := exec.CommandContext(ctx, "docker", "run", "-d", "--name", name, "--network", "none", "--entrypoint", "sh", "docker:29.10.1-cli", "-c", "sleep 60").CombinedOutput()
 	if err != nil {
 		t.Fatal(err, string(raw))
 	}

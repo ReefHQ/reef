@@ -47,7 +47,7 @@ func TestDockerImageCleanupIntegration(t *testing.T) {
 		}
 	}()
 	for _, tag := range []string{oldTag, newTag} {
-		docker("FROM docker:29.9.2-cli\nLABEL io.reef.test="+tag+"\n", "build", "--pull=false", "-t", tag, "-")
+		docker("FROM docker:29.10.1-cli\nLABEL io.reef.test="+tag+"\n", "build", "--pull=false", "-t", tag, "-")
 	}
 	oldID := docker("", "image", "inspect", "--format", "{{.Id}}", oldTag)
 	newID := docker("", "image", "inspect", "--format", "{{.Id}}", newTag)
