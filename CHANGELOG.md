@@ -2,6 +2,8 @@
 
 ## Unreleased — maintenance
 
+- Record 0.32.1 project/archive recovery, active-consumer safeguards, corrupt/existing-destination rejection, 0.32.0-to-0.32.1 cold recovery, actual scheduled backups without restart duplicates, and narrow light/dark backup-dialog checks. Qualification evidence only; no application release.
+
 - Record actual 0.32.1 Local and TLS-agent build qualification: verified scratch artifacts, controlled build failures and unchanged logs/history after restart. Track remaining 1.0 qualification separately from the completed criteria definition; no new application version or release.
 
 - Document proposed 1.0 compatibility/readiness criteria and a separate candidate qualification record, including public-image delivery and Local/remote workflows. Criteria review does not qualify a candidate or authorize a 1.0 release.

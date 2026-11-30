@@ -6,8 +6,9 @@ See [the reviewed release criteria](V1_READINESS.md). Remaining work is tracked
 in [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52); #40 completed the
 criteria definition, not the release qualification.
 
-Current published baseline: Reef 0.32.1, reviewed November 26, 2026. Recovery
-executions below used 0.32.0; their exact scope and versions remain explicit.
+Current published baseline: Reef 0.32.1, reviewed through November 30, 2026.
+Historical 0.32.0 checks, 0.32.1 recovery and the 0.32.0 → 0.32.1 upgrade below
+retain their exact scopes and versions.
 This is not a frozen or qualified 1.0 candidate.
 
 ## Candidate and agreed scope
@@ -19,7 +20,7 @@ This is not a frozen or qualified 1.0 candidate.
 | Operational feedback | Maintainer reports weeks of stable use on November 25; exact versions, dates, environments and exercised workflows not yet recorded. |
 | Frozen 0.x version / source commit | Not selected |
 | Central and agent image digests | Not recorded |
-| Previous stable version / upgrade path | Not selected |
+| Previous stable version / upgrade path | Operator-driven cold-copy 0.32.0 → 0.32.1 tested November 30. A final candidate is not selected. |
 | Advertised platforms and tested central/agent pairs | Not recorded |
 | Accepted operational history / additional observation | Stable-use report recorded; applicability and any remaining observation to assess. No new window started. |
 | Final release commit and differences from candidate | Not applicable yet |
@@ -31,7 +32,7 @@ This is not a frozen or qualified 1.0 candidate.
 | Installed version | Maintainer reports the latest central and agents. This feedback preceded publication of 0.32.1. | Exact installed health/version/revisions and image digests have not been independently collected. |
 | Routine upgrades | Maintainer confirms central and at least one agent were upgraded while retaining accounts, projects and connections. | Record tested version pairs; this is real upgrade evidence, not an offline-restoration test. |
 | Operational stability | Weeks of stable use reported across a QNAP and two Intel Ubuntu servers. | QNAP architecture, exact OS/Docker versions and exercised workflows still need mapping. No production ARM runtime is established by this feedback; isolated ARM64 evidence is recorded below. |
-| Restoration | Disposable remote volume backup/restore passed on Ego on November 25: exact file content/SHA-256, UID/GID 1234:1235 and mode 0640 preserved. | Isolated central account/registry and actual agent identity restoration passed on November 26, detailed below. Full configured-project/registration/schedule/archive recovery, active-consumer recovery and broader filesystem cases remain outside these manual checks. |
+| Restoration | Disposable remote volume backup/restore passed on Ego on November 25: exact file content/SHA-256, UID/GID 1234:1235 and mode 0640 preserved. | Isolated central account/registry and actual agent identity restoration passed on November 26, detailed below. November 30 fixtures additionally verify configured/registered project recovery, schedules, archives, active consumers, links and cross-version recovery; see the dated scenarios below. This is not every application filesystem or outage case. |
 | Builds report | Safari inspection of the NAS Local host confirms Builds 6, uptime-kuma selected, 0 buildable services, no recorded builds, and a populated cache table with 242 records / 16.5 GiB cumulative after Refresh cache. Maintainer also reports no recorded builds for miam shopping. | Local cache loading is verified. Read-only Safari check of remote Vision / deluge, including Refresh cache, returns 0 records / 0 B without a visible error; Builds count is 3 and deluge has 0 buildable services and no recorded builds. This verifies remote UI refresh/empty response, not independent Docker cache completeness or a real build/history round trip. Counter wording remains ambiguous. |
 | Remote Ego cache | Initial Refresh cache failed with a generic Buildx error. Maintainer checks: agent 0.32.0 / revision 780a080ddc107a5c242b65d000ff35f75dc62b7b; Buildx works with normal and isolated environment (920 JSON rows / 318519 bytes, normal run 1s). Subsequent Safari refresh succeeds: 920 records / 22.6 GiB cumulative, consistent with Docker 24.23 GB decimal. | Successful real remote cache read confirmed. Initial failure is intermittent/unexplained; no code fix, restart or cleanup performed. A cold-start/deadline explanation remains a hypothesis. No real build/history round trip checked. |
 | Real builds and history | Published 0.32.1 central/agent ARM64: successful scratch builds and controlled failures through Local and TLS-relayed APIs; artifact contents and persisted logs/history verified after central/agent restarts. | Uses one local engine with separate fixture projects/state volumes. Does not certify two physical servers, RUN steps, registry base pulls or browser log rendering. |
@@ -163,6 +164,82 @@ Image config IDs: central
 `sha256:944476f8611ab4ab9d00c1c74ae48c4339db75f681e83e2107a6c3b0ce442f23`.
 These are observed test images, not a selected 1.0 candidate's frozen digests.
 
+## Project/archive recovery and scheduled execution — passed November 30
+
+Published central and agent **0.32.1**, original revision
+`856eaa4b1a217dc89b2a931d638f8ee03b689106`, ran as read-only containers on
+Engine 29.9.3 Linux ARM64, with separate fixture/state volumes and an internal
+TLS relay. Both hosts used the same local engine, not two physical servers.
+All credentials, projects, archives, volumes and consumers were disposable.
+No production state or credentials were mounted.
+
+### Cold recovery into new containers and volumes
+
+- Created one configured and one UI-registered project per host. Registration
+  used stopped, labelled fixture containers and exact existing project files;
+  these containers were never deployed. Seeded one real scratch build/log per
+  configured project and created disabled backup schedules for Local and agent.
+- Backed up a distinct test volume on each host with one running and one already
+  stopped consumer. Only the running consumer's start timestamp changed; it was
+  running again after backup. The already stopped consumer remained stopped.
+- Stopped the fixture agent and central, copied configuration/project files and
+  private state, then restored into new containers and anonymous volumes. Removed
+  copied browser sessions per recovery policy and removed the used enrollment
+  token before starting the replacement agent.
+- Project identities, names, directories, Compose file lists and UI-registration
+  status matched. Build identities/log SHA-256 values, disabled schedule records
+  (including owner authorization and targets), archive catalog and checksums
+  matched; the same agent identity reconnected without a duplicate host. Old
+  browser cookies were rejected and the administrator could sign in again.
+- Restored both recovered archives through Reef into new Docker volumes. Verified
+  source and destination checksums, regular contents, hard/symbolic links,
+  ownership 1234:1235, file mode 0640 and directory mode 0700. Sources and original
+  consumer states remained intact.
+- Negative checks passed: restoration to an existing volume failed without
+  overwriting it; a corrupted archive failed before destination creation; a
+  recovered registry with a missing registered Compose file refused startup
+  rather than silently discarding the project.
+
+### Cross-version recovery
+
+Repeated the necessary state-recovery path with **0.32.0** central/agent creating
+state and **0.32.1** recovering it. Source revision was
+`780a080ddc107a5c242b65d000ff35f75dc62b7b`; target revision is listed above.
+Configured/registered projects, build logs, schedule ownership/targets, archive
+checksums, restored contents and agent identity were preserved. This is an
+operator-driven cold-copy upgrade, not an agent self-updater test, in-place
+service replacement, downgrade or guarantee for every historical version.
+
+### Real due schedule and completed-slot restart
+
+In another fixture, enabled one Local and one remote volume-backup job for an
+actual future UTC minute. No system clock was changed. Both completed once through
+central's real scheduler, preserving data and restarting only their running test
+consumer. After central restart and another scheduler tick, last-result/slot
+identities and the single archive per host were unchanged: no duplicate backup.
+A crash during an uncertain claim and a missed/offline slot were not induced.
+
+All owned containers, volumes, tagged scratch images and networks were cleaned
+up. Public test/helper images remain cached and no broad builder prune was run.
+Self-contained private test drivers live under ignored `work/qualification`;
+they are not shipped tests or CI claims. Database consistency and NAS ACLs remain
+outside the advertised archive scope. Exact QNAP model and Ubuntu minor-version inventory is not required for these
+scenarios; this evidence does not claim an exhaustive distribution matrix.
+
+## Narrow backup-dialog review — passed November 30
+
+Safari displayed a **390 × 760 CSS-pixel iframe** with the real backup dialog,
+stylesheet and browser scripts and synthetic responses. In both light and dark:
+no horizontal overflow, zero loading-induced top/height movement, unchanged record
+focus, retained running/completion scroll and unchanged restoration draft/focus.
+Screenshots were inspected. Native Safari Option-Tab moved from the name input
+to Review restoration; Escape closed the modal. The preview's diagnostic overlay
+is fixture-only and not product UI. No real backup, restore or delete was sent.
+
+This completes the formerly blocked narrow backup-dialog check, not every screen,
+keyboard path, touch keyboard or real-phone layout. Other visual cases and the
+unexplained initial Ego cache failure still need assessment before final sign-off.
+
 ## Environment and scenario evidence
 
 For each test environment, record OS/architecture, Docker/Compose/Buildx/browser
@@ -178,11 +255,11 @@ record only the outcome and non-sensitive resource identities here.
 | Gate | Current qualification status | Evidence / next action |
 | --- | --- | --- |
 | Core Local/remote workflows | Not run as a consolidated candidate recipe | Existing features and earlier fixture tests are a baseline, not a candidate-wide pass. |
-| Upgrade and recovery | Scoped 0.32.0 private-state restoration passed | Fresh disposable central, cold-copy accounts/agent registry restore, offline admin recovery and actual agent identity reconnect passed November 26; real upgrades reported by maintainer. Full project/registration/schedule/archive recovery and exact upgrade pairs still need assessment. |
+| Upgrade and recovery | Same-version and 0.32.0 → 0.32.1 recovery passed for fixture scope | New central/agent containers and volumes recover configured/registered projects, build logs, schedule ownership/targets, usable archives and identity. Operator-driven cold-copy upgrade, not the self-updater, downgrade or every historical release. |
 | Isolation and permissions | Candidate qualification pending | Repeat existing regression checks and isolated cross-host scenarios. |
-| Data safety | Remote basic volume restoration passed; broader coverage pending | Manual Ego fixture verified content, ownership and permissions; applicable existing tests and remaining recovery cases still need assessment. |
+| Data safety | Fixture recovery and negative checks passed | Local/relayed archives preserve source data, links/UID/GID/modes; only running test consumers restart. Existing destinations and corrupt archives are rejected; a missing registered Compose file prevents startup. Database consistency, ACLs and crashes during active work are not certified. |
 | Platforms | ARM64 startup/auth/recovery evidence added; workflow matrix incomplete | Published central/agent 0.32.0 Linux ARM64 images ran under local Docker during recovery checks. QNAP and Intel Ubuntu operation reported separately. Additional published 0.32.1 ARM64 Local/agent scratch builds passed below; this is not every Docker workflow. |
-| UI and diagnosis | #51 desktop fix verified and published; broader review pending | Backup dialog no longer moves in the Safari desktop fixture; focus/scroll/draft retained. Narrow-viewport check blocked by unavailable native window access. Other visual cases remain pending; actual API build/history round trips passed below. Remote cache observations are recorded above. |
+| UI and diagnosis | Backup dialog desktop and 390px checks passed; broader review pending | November 30 Safari narrow light/dark fixture retains geometry/scroll/draft/focus without horizontal overflow. Option-Tab reaches the action and Escape closes. This supersedes the earlier blocked attempt; it is not a visual audit of every screen or a real mobile-device test. Ego cache incident remains unexplained. |
 | Quality and delivery | 0.32.1 publication verified | GitLab quality/build/deploy/mirror and GitHub image publication succeeded. Anonymous central/agent amd64/arm64 metadata match the release. This does not establish candidate-wide runtime or recovery. |
 | Observation and blockers | Stable-use feedback recorded; applicability pending | Map existing use to the selected version and workflows; agree additional observation only for gaps. Assess open blockers. |
 
@@ -229,7 +306,8 @@ All 226 frontend tests pass. Four new regressions fail against the previous
 implementation. The real Safari desktop synthetic fixture showed about 10px
 of loading-induced movement before the fix and zero after it, preserving record
 focus, scroll and restoration draft through running/completed updates. An extra
-390px viewport check was blocked by lost browser window access; it did not pass.
+390px viewport check was blocked by lost browser window access at that time.
+It was completed successfully on November 30 for the scoped cases below.
 No production backup/restore/delete was performed during fix verification.
 
 Runtime source comparison from 0.32.0 to 0.32.1 shows only `web/style.css` and

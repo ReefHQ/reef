@@ -216,7 +216,8 @@ its merge requests before merging.
 **Heading for 1.0?** The compatibility promise and release checklist are defined.
 We are checking the remaining workflows in [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52).
 [Read the criteria](docs/V1_READINESS.md)
-and [qualification record](docs/V1_QUALIFICATION.md). Existing stable-use evidence
+and [qualification record](docs/V1_QUALIFICATION.md). Build history, project recovery
+and scheduled backups have been exercised with disposable fixtures. Existing stable-use evidence
 counts; remaining checks and the release decision need maintainer sign-off.
 
 ## 📚 Pick your next stop
