@@ -1,25 +1,27 @@
 # Reef 1.0 qualification record
 
 **Technical review completed November 30; coverage and limitations accepted
-by the maintainer December 2. Preparation of 1.0.0 authorized; publication pending.**
+by the maintainer December 2. 1.0.0 published and deployed December 2.**
 The frozen baseline is 0.32.1. All newly executed checks below passed after
 correcting the disposable test harness. This is a scoped evidence review, not
-a claim that every scenario was manually exercised or that 1.0 has been published.
+a claim that every scenario was manually exercised. The later 1.0 publication
+and operator confirmation are recorded separately below.
 See [the reviewed release criteria](V1_READINESS.md). Remaining work is tracked
 in [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52); #40 completed the
 criteria definition, not the release qualification.
 
-Current published baseline: Reef 0.32.1, reviewed through November 30, 2026.
+Qualification baseline: Reef 0.32.1, reviewed through November 30, 2026.
+Current published release: Reef 1.0.0, verified December 2.
 Historical 0.32.0 checks, 0.32.1 recovery and the 0.32.0 → 0.32.1 upgrade below
 retain their exact scopes and versions.
-The versioned 0.32.1 artifacts below are now frozen for this review. A future
-1.0 build must be compared with them; no existing tag will be moved.
+The versioned 0.32.1 artifacts below are now frozen for this review. The final
+1.0 source comparison is recorded below; no existing tag was moved.
 
 ## Candidate and agreed scope
 
 | Item | Record |
 | --- | --- |
-| Maintainer / decision date | Criteria accepted via !65 on November 26; evidence coverage, operational feedback and disclosed limitations accepted December 2. Preparation of 1.0.0 authorized December 2; release verification pending. |
+| Maintainer / decision date | Criteria accepted via !65 on November 26; evidence coverage, operational feedback and disclosed limitations accepted December 2. Preparation authorized December 2; publication/deployed-health verified and operator retention/reconnect confirmed the same day. |
 | Criteria decision | Reviewed scope/eight gates accepted via !65. Reuse applicable evidence; no mandatory fresh seven-day wait. |
 | Operational feedback | Maintainer reports weeks of stable use on November 25; exact versions, dates, environments and exercised workflows not yet recorded. |
 | Frozen 0.x version / source commit | 0.32.1 / `856eaa4b1a217dc89b2a931d638f8ee03b689106`, selected for technical review November 30. |
@@ -27,7 +29,7 @@ The versioned 0.32.1 artifacts below are now frozen for this review. A future
 | Previous stable version / upgrade path | Operator-driven cold-copy 0.32.0 → frozen 0.32.1 tested November 30. |
 | Advertised platforms and tested central/agent pairs | Linux ARM64 central/agent natively; AMD64 central startup/authentication and AMD64 agent with ARM64 central under emulation on the same ARM64 engine. Both 0.32.1. Native Intel Ubuntu operation is maintainer feedback, not a new native AMD64 run. |
 | Accepted operational history / additional observation | Weeks of stable QNAP/two Intel Ubuntu use and successful upgrades support unchanged backend workflows. No new waiting window is proposed; exact production digests/dates are not invented. Maintainer accepted this operational evidence and the disclosed coverage on December 2; no additional observation window is required. |
-| Final release commit and differences from candidate | Prepared on `release/1.0.0`; commit assigned when the maintainer commits. VERSION and documentation only; no application, dependency or CI changes relative to the frozen source. Final merge revision and built digests remain to record. |
+| Final release commit and differences from candidate | !70 source `850bba62824bb0adc7ef183f8708959672527795`, merge/tag `a01f447bb40563405073babc064d7d10412cb012`. VERSION and documentation only; no application, dependency or CI changes relative to the frozen source. Published digests below. |
 
 ## Joint review — November 25, 2026
 
@@ -266,7 +268,7 @@ record only the outcome and non-sensitive resource identities here.
 | Platforms | Both advertised architecture images ran | ARM64 native; AMD64 central auth and real agent logs/cache/console under emulation. QNAP/Intel Ubuntu operation reported by maintainer. Native AMD64 qualification was not repeated locally. |
 | UI and diagnosis | Scoped visual review passed with observations | Safari desktop light/dark, real loading/empty/disconnect/reconnect states, host/section refresh and two consoles; 390px backup fixture already passed. Zoom/reflow inspected; no full mobile/browser/accessibility certification. Historical Ego error remains unexplained. |
 | Quality and delivery | Candidate release checks and public metadata verified | GitLab 16754 / GitHub 45722844528; anonymous index/manifests/configs verified, original revision retained. Subsequent master changes are Markdown only. Plumber maintenance review recorded below. |
-| Observation and blockers | No blocking defect observed in executed scenarios | Stable-use feedback supports unchanged workflows; scope limits and two diagnosis observations listed below. Maintainer accepted the residual coverage and classifications December 2. Preparation authorized December 2; publication verification pending. |
+| Observation and blockers | No blocking defect observed in executed scenarios | Stable-use feedback supports unchanged workflows; scope limits and two diagnosis observations listed below. Maintainer accepted the residual coverage and classifications December 2. Preparation authorized December 2; publication and operator confirmation recorded below. |
 
 ## Frozen artifacts and final runtime checks — November 30
 
@@ -494,12 +496,14 @@ December 2 instruction authorizes preparing the 1.0.0 release.
   preserved central/agent upgrades; no additional waiting period proposed.
 - Maintainer decision: **prepare the 1.0.0 release**, authorized December 2
   after acceptance of coverage and limits. [Upgrade/release checklist](V1_UPGRADE.md).
-- Final 1.0 commit, pipelines, digests and deployment smoke: not applicable yet;
-  compare any future release with this frozen baseline and verify its publication.
+- Final 1.0 commit, pipelines and public digests: verified December 2, detailed
+  below. Deployed health matches; maintainer confirms access, projects and an
+  agent reconnect. No new exhaustive physical/manual scenario run is inferred.
 
-#52 remains open for the release MR, pipelines, publication and deployment
-verification. VERSION is prepared as 1.0.0; the running published baseline stays
-0.32.1 until release delivery succeeds. No local tag, push or deployment is performed.
+#52 is complete following release/publication verification and maintainer
+confirmation. VERSION is 1.0.0. Tags and deployment were produced by the existing
+CI after the maintainer merged !70; no manual tag or production mutation was
+performed during these read-only verification checks.
 
 
 ### 1.0.0 preparation checks — December 2
@@ -512,3 +516,48 @@ Source comparison against the frozen revision confirms no changes to application
 embedded assets, dependencies, Dockerfile or CI workflows. Changes are VERSION
 and documentation, including the upgrade guide and current agent deployment notes.
 These are preparation checks, not successful 1.0 publication/deployment claims.
+
+
+## 1.0 publication and deployment — December 2
+
+[MR !70](https://gitlab.renaudbaivier.com/reef/reef/-/merge_requests/70), source
+`850bba62824bb0adc7ef183f8708959672527795`, merged as
+`a01f447bb40563405073babc064d7d10412cb012`; tag `v1.0.0` points to that merge.
+[MR pipeline 17402](https://gitlab.renaudbaivier.com/reef/reef/-/pipelines/17402),
+[master 17404](https://gitlab.renaudbaivier.com/reef/reef/-/pipelines/17404) and
+[tag 17405](https://gitlab.renaudbaivier.com/reef/reef/-/pipelines/17405) succeed.
+All tag jobs pass: Go/frontend, mirror, delivery, Renovate validation, build,
+deploy and public mirror.
+
+[GitHub publication 46903962882](https://github.com/ReefHQ/reef/actions/runs/46903962882)
+succeeds for public tag commit `2f0f710d663fd795041342e8fe8ca770d9f99397`.
+The rewritten public tag's `.github/source-revision` contains the original merge
+revision above. Anonymous GHCR reads verify version **1.0.0** and that original
+revision in central/agent image configs for **linux/amd64 and linux/arm64**.
+
+| Image | Published index digest |
+| --- | --- |
+| `ghcr.io/reefhq/reef:v1.0.0` | `sha256:1b64d6a2e95bc1c0fd24d351c1d5b7fe3569b23b3d054932d3f3a4bef2bb4db6` |
+| `ghcr.io/reefhq/reef-agent:v1.0.0` | `sha256:65a2b5c7b11d89f0c884ba2c25864907dde65283a1084d2226deda970fb0f1a9` |
+
+| Image / architecture | Manifest digest | Config ID |
+| --- | --- | --- |
+| reef / amd64 | `sha256:f35555b7a5c0de59b6dc78e5d3455a7806f0eecd4cca2ffb1827b5d882e361d4` | `sha256:fe8e90d9f277d57e83ff3325f864b7baedb11aa0bf2626b337a1df506b6d07c7` |
+| reef / arm64 | `sha256:5e4436e6006e824a9dffc4e4f63eb60a01f5586f7badbe4cbb94d492ce8c3b30` | `sha256:95878119bf90b0dc9fe9367cd174510b7182aabe06b4afbeaa7ca31aab3d0166` |
+| reef-agent / amd64 | `sha256:4d7fdc3b0d759a67de6c37729ba9864460d23f7e9528daa7a186458440b745a2` | `sha256:60742ed71ca6e39dc3ddfaf7fab7411c2791e6032663c082ce3adad9bbd3c665` |
+| reef-agent / arm64 | `sha256:37832adce02a77290c60b6592260a370ed7a73fce3c005420ef4eb6ff14fd765` | `sha256:e70a2fd23e6362db34c2d3aabd14b1531d874832eca07b7330d048f8d50f5d83` |
+
+These are new built artifacts, separate from the frozen 0.32.1 digests. Source
+comparison shows only VERSION/documentation changes; a new digest is not treated
+as byte identity with the qualification image.
+
+A read-only request to the deployed central's `/healthz` returns `status=ok`,
+`version=1.0.0`, `revision=a01f447bb40563405073babc064d7d10412cb012`.
+The maintainer then confirms all three operator checks: successful sign-in,
+projects still present, and at least one connected agent. Exact previous
+production version and agent versions were not collected; this confirmation is
+not a claim that every agent was upgraded to 1.0 or every workflow was replayed.
+Earlier fixture evidence and accepted limitations retain their original scope.
+
+The release closeout is complete. Future defects are assessed on their impact;
+Ego's original cache error remains unexplained and is not described as fixed.

@@ -2,9 +2,10 @@
 
 [← Back to Reef](../README.md) · [Qualification](V1_QUALIFICATION.md)
 
-**1.0.0 is prepared, not yet published.** Wait for the release pipelines and
-anonymous GHCR image checks before using its tag. Published 0.32.1 remains the
-installation baseline until then.
+**1.0.0 was published December 2, 2026.** Release pipelines, anonymous GHCR
+central/agent amd64/arm64 metadata and deployed central health were verified.
+The maintainer confirmed sign-in, preserved projects and an agent connection.
+[Publication evidence](V1_QUALIFICATION.md#10-publication-and-deployment--december-2).
 
 ## What changes
 
@@ -56,7 +57,9 @@ For installations older than 0.17, read the [account upgrade notes](USERS.md#upg
 
 The qualification record includes successful same-version recovery and a
 0.32.0 → 0.32.1 cold-copy upgrade. This is not a new executed 0.32.1 → 1.0.0
-upgrade result. Complete that release smoke after publication. Do not downgrade
+upgrade result. The subsequent 1.0 deployment checks confirmed central health,
+sign-in, projects and an agent reconnect; the exact previous production version
+was not collected. Do not downgrade
 migrated private state automatically; use a verified compatible image and its
 matching private backup if recovery is needed.
 
@@ -68,7 +71,8 @@ consistency or preserve every NAS ACL; follow the application's own backup proce
 
 ## Release closeout
 
-Keep #52 open until the release is merged and these checks are recorded:
+The release is merged and publication checks are recorded in the qualification
+record. Keep this checklist for future releases:
 
 - GitLab MR, protected-master/tag and release checks succeed.
 - Public mirror carries the expected original source revision; GitHub publication

@@ -8,9 +8,9 @@ running, read logs, open a shell and ship an update — without losing your plac
 Built with Go’s standard library. One application process, embedded assets,
 no database and no CDN.
 
-**Preparing 1.0.0 · Latest published release: 0.32.1** · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [GPLv3](LICENSE)
+**Latest release: 1.0.0** · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [GPLv3](LICENSE)
 
-**Coming in 1.0:** the existing Reef core with an explicit compatibility promise,
+**In 1.0:** the existing Reef core with an explicit compatibility promise,
 reviewed recovery evidence and documented limits. No application behavior changes
 from 0.32.1. [Upgrade notes](docs/V1_UPGRADE.md).
 
@@ -28,7 +28,7 @@ for Linux **amd64 and arm64**. Choose an explicit release for installations;
 `latest` follows published stable versions. GitHub Actions builds and publishes
 these images when a version tag reaches the public mirror.
 
-**Ready to install:** Reef **0.32.1** and its agent are publicly available.
+**Ready to install:** Reef **1.0.0** and its agent are publicly available.
 Follow the [image installation guide](docs/CONTAINER_IMAGES.md) to get started.
 
 The guide covers the two-file Compose setup, initial password, LAN access,
@@ -214,12 +214,12 @@ proposes updates to base/tool images and pinned GitHub actions. Maintainers revi
 its merge requests before merging.
 [Setup and coverage](docs/DEPENDENCY_MAINTENANCE.md).
 
-**Ready for the 1.0 milestone.** The maintainer accepted the qualification
-coverage and limits, and authorized preparing **1.0.0** on December 2.
-[Read the results](docs/V1_QUALIFICATION.md), [compatibility promise](docs/V1_READINESS.md#what-1x-compatibility-means)
-and [upgrade notes](docs/V1_UPGRADE.md). Publication and deployed-health checks
-remain pending in [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52).
-Use the published **0.32.1** images until the 1.0 publication checks succeed.
+**Reef 1.0 is here.** Central and agent images are public for Linux amd64/arm64,
+and the deployed central reports 1.0.0. The maintainer confirmed sign-in,
+project retention and an agent reconnect after deployment.
+[Read the qualification results and limits](docs/V1_QUALIFICATION.md),
+[compatibility promise](docs/V1_READINESS.md#what-1x-compatibility-means)
+and [upgrade notes](docs/V1_UPGRADE.md).
 
 ## 📚 Pick your next stop
 

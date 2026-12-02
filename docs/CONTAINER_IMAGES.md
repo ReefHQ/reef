@@ -7,7 +7,7 @@ GitHub Actions builds public images from the mirrored release source:
 | `ghcr.io/reefhq/reef` | Central Reef, browser interface and local Docker host |
 | `ghcr.io/reefhq/reef-agent` | Outbound remote agent and optional update worker |
 
-Both support Linux `amd64` and `arm64`. Tags include `v0.32.0` and `0.32.0`,
+Both support Linux `amd64` and `arm64`. Tags include `v1.0.0` and `1.0.0`,
 the full source revision and `latest`. Use a version tag for predictable upgrades;
 use an image digest if you need an immutable installation reference. `latest`
 does not update a running container by itself.
@@ -18,6 +18,10 @@ source revisions verified. The installation commands below are ready to use.
 For future versions, wait for the GitHub publication workflow to succeed; a tag
 alone does not guarantee image readiness. Earlier versions were published only
 in the existing GitLab registry.
+
+**Current release: 1.0.0, published December 2, 2026.** Anonymous central/agent
+amd64 and arm64 manifests and original source revisions have been verified.
+See the [1.0 upgrade notes](V1_UPGRADE.md) and [release evidence](V1_QUALIFICATION.md#10-publication-and-deployment--december-2).
 
 ## Install without cloning
 
@@ -35,9 +39,9 @@ the source launcher's `.reef-local` installation or the existing CI deployment.
 From that new directory, download the two files for the chosen release:
 
 ```sh
-curl -fL --proto '=https' -o compose.yaml https://raw.githubusercontent.com/ReefHQ/reef/v0.32.0/examples/public/compose.yaml
-curl -fL --proto '=https' -o prepare-installation.sh https://raw.githubusercontent.com/ReefHQ/reef/v0.32.0/scripts/prepare-installation.sh
-sh prepare-installation.sh v0.32.0
+curl -fL --proto '=https' -o compose.yaml https://raw.githubusercontent.com/ReefHQ/reef/v1.0.0/examples/public/compose.yaml
+curl -fL --proto '=https' -o prepare-installation.sh https://raw.githubusercontent.com/ReefHQ/reef/v1.0.0/scripts/prepare-installation.sh
+sh prepare-installation.sh v1.0.0
 docker compose config --quiet && docker compose pull && docker compose up -d
 ```
 
@@ -52,7 +56,7 @@ The preparation script creates `.env`, `config.json`, `state/` and
 Keep that directory private and back it up. Changed account passwords are stored
 as hashes in state; the bootstrap file does not reveal them.
 
-Want LAN access from the start? Use `sh prepare-installation.sh v0.32.0 --lan`
+Want LAN access from the start? Use `sh prepare-installation.sh v1.0.0 --lan`
 instead. This sets `REEF_BIND_ADDRESS=0.0.0.0` in a **new** `.env`; browse to
 `http://YOUR_SERVER_IP:8099`. Without the flag, a new installation binds to
 `127.0.0.1`. Subsequent preparation preserves the saved bind address and version;
