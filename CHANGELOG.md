@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.0.0 — publication pending
+## 1.0.0 — 2026-12-02
 
 - Establish the 1.x compatibility promise for documented configuration, installation commands, persisted operator state, negotiated agent capabilities and generic webhook fields. Review the qualification evidence and accepted limits in the release documentation.
 - Promote the existing 0.32.1 application core to 1.0.0. No application code, dependency, configuration format or agent capability changes are included; accounts, projects and enrolled identities remain in their existing state directories.
-- Add upgrade/recovery guidance and a publication checklist. Update central first, preserve agent identities and wait for versioned image publication before pulling the release. Qualification used frozen 0.32.1 artifacts; new 1.0 builds still require release CI, image/revision and deployed-health verification.
+- Add upgrade/recovery guidance and a publication checklist. Update central first, preserve agent identities and wait for versioned image publication before pulling the release. Qualification used frozen 0.32.1 artifacts; 1.0 release CI, public image/revision checks and deployed central health passed December 2. The maintainer confirmed sign-in, project retention and an agent reconnect.
 
 ## Unreleased — maintenance
 

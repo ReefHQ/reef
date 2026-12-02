@@ -56,7 +56,7 @@ from work still to run. No 1.0 version bump or release is part of this issue.
 
 ## Qualify the 1.0 release
 
-[#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52) — **Doing — 1.0.0 preparation authorized; publication pending.**
+[#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52) — **Done — 1.0.0 published and deployed December 2.**
 Frozen 0.32.1 central/agent digests and evidence are recorded. Recovery, the
 0.32.0 → 0.32.1 cold-copy upgrade, actual due backups, eight Docker integration
 checks, both architecture runtimes (AMD64 under emulation), and scoped
@@ -64,6 +64,7 @@ Local/remote browser checks pass. The [qualification record](V1_QUALIFICATION.md
 separates real runs, reused regressions and unexecuted physical cases. The initial
 Ego read-only cache failure remains unexplained; successful retries are not a fix.
 The maintainer accepted evidence coverage, operational feedback and disclosed
-limitations on December 2, then authorized preparing 1.0.0. The release branch
-changes version metadata and documentation only. [Upgrade notes](V1_UPGRADE.md)
-track the remaining MR, publication and deployed-health checks.
+limitations on December 2, then authorized preparing 1.0.0. MR !70 and master/tag pipelines succeeded; public central/agent images and
+deployed health match the original release revision. The maintainer confirmed
+sign-in, project retention and an agent reconnect. [Upgrade notes](V1_UPGRADE.md)
+and the qualification record retain the accepted coverage limits.
