@@ -127,15 +127,16 @@ provided examples are not executed automatically:
   `reef` after approval. Existing installations must use the same project/service
   identity and private paths; never replace their registrations or state.
 
-If inventory agents are enabled later, their existing protocol still requires a
+When remote agents are enabled, their protocol requires a
 trusted HTTPS central URL. Internal HTTPS is sufficient; a public Internet URL
 is not required. Leave `agents_enabled` false until that separate setup exists.
 
 The deployment service mounts the Docker socket and the installation directory
-at `/app`; it is privileged in effect and must remain private. Inventory agents
-are a different service (`cmd/reef-agent`), publish inventory only and are not
-installed or rolled out automatically here. Publish their versioned images for
-explicit operator installations later.
+at `/app`; it is privileged in effect and must remain private. Remote Docker
+agents are a different service (`cmd/reef-agent`); they support inventory, logs,
+consoles and management through negotiated capabilities. This central deployment
+does not install them automatically. Use the [agent setup guide](AGENT_SETUP.md)
+for explicit installation and opt-in updates.
 
 ## Shutdown, failure and recovery
 

@@ -8,10 +8,11 @@ running, read logs, open a shell and ship an update — without losing your plac
 Built with Go’s standard library. One application process, embedded assets,
 no database and no CDN.
 
-**Latest release: 0.32.1** · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [GPLv3](LICENSE)
+**Preparing 1.0.0 · Latest published release: 0.32.1** · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [GPLv3](LICENSE)
 
-**In 0.32.1:** Reef keeps the volume-backup window steady while progress updates,
-including on remote hosts.
+**Coming in 1.0:** the existing Reef core with an explicit compatibility promise,
+reviewed recovery evidence and documented limits. No application behavior changes
+from 0.32.1. [Upgrade notes](docs/V1_UPGRADE.md).
 
 > **Upgrading from a version before 0.17.0?** Sign in with username **`admin`**
 > and **your existing Reef password**. Reef now uses individual accounts, so you’ll
@@ -213,12 +214,12 @@ proposes updates to base/tool images and pinned GitHub actions. Maintainers revi
 its merge requests before merging.
 [Setup and coverage](docs/DEPENDENCY_MAINTENANCE.md).
 
-**Heading for 1.0?** The compatibility promise and release checklist are defined.
-We are checking the remaining workflows in [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52).
-[Read the criteria](docs/V1_READINESS.md)
-and [qualification record](docs/V1_QUALIFICATION.md). Build history, project recovery
-and scheduled backups have been exercised with disposable fixtures. Existing stable-use evidence
-counts; remaining checks and the release decision need maintainer sign-off.
+**Ready for the 1.0 milestone.** The maintainer accepted the qualification
+coverage and limits, and authorized preparing **1.0.0** on December 2.
+[Read the results](docs/V1_QUALIFICATION.md), [compatibility promise](docs/V1_READINESS.md#what-1x-compatibility-means)
+and [upgrade notes](docs/V1_UPGRADE.md). Publication and deployed-health checks
+remain pending in [#52](https://gitlab.renaudbaivier.com/reef/reef/-/issues/52).
+Use the published **0.32.1** images until the 1.0 publication checks succeed.
 
 ## 📚 Pick your next stop
 
