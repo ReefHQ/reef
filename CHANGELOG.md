@@ -1,6 +1,16 @@
 # Changelog
 
+## 1.0.0 — publication pending
+
+- Establish the 1.x compatibility promise for documented configuration, installation commands, persisted operator state, negotiated agent capabilities and generic webhook fields. Review the qualification evidence and accepted limits in the release documentation.
+- Promote the existing 0.32.1 application core to 1.0.0. No application code, dependency, configuration format or agent capability changes are included; accounts, projects and enrolled identities remain in their existing state directories.
+- Add upgrade/recovery guidance and a publication checklist. Update central first, preserve agent identities and wait for versioned image publication before pulling the release. Qualification used frozen 0.32.1 artifacts; new 1.0 builds still require release CI, image/revision and deployed-health verification.
+
 ## Unreleased — maintenance
+
+- Record maintainer acceptance of the 0.32.1 qualification coverage, operational evidence and disclosed limitations on December 2; keep authorization and publication of 1.0 separate.
+
+- Complete the technical qualification review against frozen 0.32.1 image digests: record AMD64 emulated runtime, Local/remote logs/cache/permissions, eight real Docker integration checks and scoped browser console/navigation/error recovery. Keep coverage limits and maintainer release approval explicit; no version change.
 
 - Record 0.32.1 project/archive recovery, active-consumer safeguards, corrupt/existing-destination rejection, 0.32.0-to-0.32.1 cold recovery, actual scheduled backups without restart duplicates, and narrow light/dark backup-dialog checks. Qualification evidence only; no application release.
 
