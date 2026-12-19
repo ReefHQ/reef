@@ -126,19 +126,27 @@ window.ReefApplyImageUpdate=()=>runAction('apply',{imageUpdate:true});
 window.ReefCanPrepareImageVersion=()=>!dirty&&loaded&&!loading&&!inFlight&&!pendingEdits.has(selected);
 window.ReefPrepareImageVersion=async (service,choice=null)=>{
  const epoch=editorEpoch,host=editorHost,p=current();
- if(!p||p.busy||p.image_updates?.checking||dirty||!loaded||loading||inFlight||pendingEdits.has(p.id)||window.reefAccess?.canWrite===false){message('Save or discard existing edits and wait for current operations before preparing a tag change.',true);return;}
+ if(!p||p.busy||p.image_updates?.checking||dirty||!loaded||loading||inFlight||pendingEdits.has(p.id)||window.reefAccess?.canWrite===false){
+  const reason='Save or discard existing edits and wait for current operations before preparing a tag change.';
+  if(choice)throw Error(reason);
+  message(reason,true);return;
+ }
  const row=choice?{image:choice.image,candidate:choice.candidate}:p.image_updates?.services?.find(row=>row.service===service&&row.version_status==='available');if(!row||!row.candidate)return;
  const checkedRevision=choice?choice.revision:p.image_updates.revision;
  if(choice&&(choice.id!==p.id||choice.host!==host||choice.revision!==revision||window.ReefImageTags?.isCurrent(choice)!==true))return;
  if(!await ask(`Prepare ${row.image} → ${row.candidate} for ${service} on ${window.reefHostName||'Local'}? Review release notes and upgrade requirements${choice?' — this can cross major/minor versions, change variants or downgrade':''}. This only fills the editor; Save or Apply update remains a separate action.`))return;
- if(epoch!==editorEpoch||current()?.id!==p.id||dirty||inFlight||current()?.busy||current()?.image_updates?.checking||!loaded||loading||pendingEdits.has(p.id)||window.reefAccess?.canWrite===false||choice&&(choice.revision!==revision||choice.host!==editorHost||window.ReefImageTags?.isCurrent(choice)!==true))return;
- inFlight=true;controls();message('Preparing and validating tag change…');
+ if(epoch!==editorEpoch||current()?.id!==p.id||choice&&(choice.revision!==revision||choice.host!==editorHost||window.ReefImageTags?.isCurrent(choice)!==true))return;
+ if(dirty||inFlight||current()?.busy||current()?.image_updates?.checking||!loaded||loading||pendingEdits.has(p.id)||window.reefAccess?.canWrite===false){
+  if(choice)throw Error('The project became unavailable for editing. Wait for current operations and review the tag again.');
+  return;
+ }
+ inFlight=true;controls();message(choice?'':'Preparing and validating tag change…');
  try{
   const body=new URLSearchParams({csrf,confirmed:'yes',id:p.id,service,revision:checkedRevision,candidate:row.candidate,extended:choice?.extended?'yes':'no'});
   const doc=await(await request(choice?'/api/image-tags/prepare':'/api/image-updates/prepare',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body},host)).json();
   if(epoch!==editorEpoch||current()?.id!==p.id||dirty||choice&&window.ReefImageTags?.isCurrent(choice)!==true)return;
   $('#editor').value=doc.content;revision=doc.revision;dirty=true;loaded=true;window.ReefImageTags?.close();message('Tag change prepared as unsaved edits. Review it, then Save file or Apply update when ready.');
- }catch(error){if(epoch===editorEpoch)message(error.message,true);}
+ }catch(error){if(choice)throw error;if(epoch===editorEpoch)message(error.message,true);}
  finally{if(epoch===editorEpoch){inFlight=false;controls();}}
 };
 window.addEventListener('beforeunload',event=>{if(dirty||[...pendingEdits.values()].some(p=>p.dirty)||[...hostEditors.entries()].some(([host,state])=>host!==editorHost&&(state.dirty||[...state.pendingEdits.values()].some(p=>p.dirty)))){event.preventDefault();event.returnValue='';}});

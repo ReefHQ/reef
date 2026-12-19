@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — publication pending
+
+- Show tag review progress and Compose or registry validation errors inside the tag browser. Keep the chosen tag available for retry after a failed review.
+
 ## 1.0.0 — 2026-12-02
 
 - Establish the 1.x compatibility promise for documented configuration, installation commands, persisted operator state, negotiated agent capabilities and generic webhook fields. Review the qualification evidence and accepted limits in the release documentation.

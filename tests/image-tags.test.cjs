@@ -26,6 +26,30 @@ test('failed reads are explicit, and closing during preparation invalidates its 
  const p=page();p.setFail(true);await p.open();assert.match(p.find('image-tags-status').textContent,/unavailable/);assert.equal(p.find('image-tags-prepare').disabled,true);
  const x=page();await x.open();let resolve;x.setPrepare(()=>new Promise(r=>resolve=r));x.find('image-tags-list').value='latest';await x.find('image-tags-list').fire('change');const preparing=x.find('image-tags-prepare').fire('click');await x.flush();const choice=x.prepared[0].choice;await x.find('image-tags-close').fire('click');assert.equal(x.window.ReefImageTags.isCurrent(choice),false);resolve();await preparing;
 });
+test('tag review shows pending validation and an actionable error in the open dialog',async()=>{
+ const p=page();await p.open();
+ const list=p.find('image-tags-list'),button=p.find('image-tags-prepare');
+ const status=p.find('image-tags-status'),notice=p.find('image-tags-error');
+ const originalStatus=status.textContent;
+ let reject;
+ p.setPrepare(()=>new Promise((resolve,fail)=>{reject=fail}));
+ list.value='23.0.0';await list.fire('change');
+ const review=button.fire('click');await p.flush();
+ assert.match(status.textContent,/Preparing and validating/);
+ assert.equal(button.disabled,true);
+ reject(Error('Selected tag has no verified image for every deployed platform'));
+ await review;
+ assert.equal(p.find('image-tags-dialog').open,true);
+ assert.equal(notice.hidden,false);
+ assert.match(notice.textContent,/deployed platform/);
+ assert.equal(status.textContent,originalStatus);
+ assert.equal(list.value,'23.0.0');
+ assert.equal(button.disabled,false);
+ p.setPrepare(async()=>{});
+ await button.fire('click');
+ assert.equal(notice.hidden,true);
+ assert.equal(p.prepared.length,2);
+});
 test('an implicit tag is shown as latest and a chosen tag keeps the complete Joal repository',async()=>{
  const p=page({extra:true,image:'anthonyraymond/joal'});await p.open();assert.equal(new URLSearchParams(p.requests[0].path.split('?')[1]).get('extended'),'yes');p.find('image-tags-list').value='latest';await p.find('image-tags-list').fire('change');assert.equal(p.find('image-tags-prepare').disabled,true);p.find('image-tags-list').value='23.0.0';await p.find('image-tags-list').fire('change');await p.find('image-tags-prepare').fire('click');assert.equal(p.prepared[0].choice.candidate,'anthonyraymond/joal:23.0.0');assert.equal(p.prepared[0].choice.extended,true);
  const old=page({image:'anthonyraymond/joal'});await old.open();assert.equal(old.requests.length,0);

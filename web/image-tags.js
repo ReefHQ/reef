@@ -13,7 +13,32 @@
   finally{if(ticket===epoch){busy=false;controls();}}
  }
  find('image-tags-search-form').addEventListener('submit',event=>{event.preventDefault();if(busy||preparing)return;query=find('image-tags-search').value.trim();cursors=[''];load(1);});find('image-tags-next').addEventListener('click',()=>{if(!busy&&!preparing&&more)load(page+1)});find('image-tags-previous').addEventListener('click',()=>{if(!busy&&!preparing&&page>1)load(page-1)});find('image-tags-list').addEventListener('change',controls);
- find('image-tags-prepare').addEventListener('click',async()=>{controls();if(find('image-tags-prepare').disabled)return;const ticket=epoch,chosen={...selection,token:epoch},tag=find('image-tags-list').value;const candidate=parts(chosen.image)[0]+':'+tag;preparing=true;controls();try{await window.ReefPrepareImageVersion?.(chosen.service,{...chosen,candidate});}finally{if(ticket===epoch){preparing=false;if(dialog.open)controls();}}});
+ find('image-tags-prepare').addEventListener('click',async()=>{
+  controls();
+  if(find('image-tags-prepare').disabled)return;
+  const ticket=epoch,chosen={...selection,token:epoch},tag=find('image-tags-list').value;
+  const candidate=parts(chosen.image)[0]+':'+tag;
+  const status=find('image-tags-status'),errorNotice=find('image-tags-error');
+  const listStatus=status.textContent;
+  preparing=true;
+  errorNotice.hidden=true;
+  status.textContent='Preparing and validating tag change…';
+  controls();
+  try{
+   await window.ReefPrepareImageVersion(chosen.service,{...chosen,candidate});
+  }catch(error){
+   if(ticket===epoch&&dialog.open){
+    errorNotice.textContent=error.message;
+    errorNotice.hidden=false;
+   }
+  }finally{
+   if(ticket===epoch&&dialog.open){
+    preparing=false;
+    status.textContent=listStatus;
+    controls();
+   }
+  }
+ });
  find('image-tags-close').addEventListener('click',close);dialog.addEventListener('close',()=>{epoch++;controller?.abort();selection=null;});window.addEventListener('reef-host-changed',close);window.addEventListener('reef-open-project',close);window.addEventListener('reef-state',()=>{if(dialog.open){if(!valid())close();else controls();}});
  window.ReefImageTags={close,isCurrent(choice){return dialog.open&&valid()&&choice.token===epoch&&selection.service===choice.service&&selection.image===choice.image;},open(project,service){close();const c=window.ReefImageTagContext?.();if(!supported()||!c||c.id!==project.id||extended(service.image)&&window.reefHost&&window.reefHost!=='local'&&!window.reefCapabilities?.includes('image-tag-registries-v1'))return;selection={id:project.id,service:service.service,host:window.reefHost||'local',image:service.image,revision:c.revision,extended:extended(service.image)};cursors=[''];page=1;query='';tags=[];find('image-tags-search').value='';find('image-tags-source').textContent=`${window.reefHostName||'Local'} · ${project.name||project.id} · ${service.service} · ${service.image}${service.image.lastIndexOf(':')<=service.image.lastIndexOf('/')?' · latest (implicit)':''}`;dialog.showModal();load();}};
 })();
