@@ -51,6 +51,17 @@ test('closing the tag browser while a draft request is pending discards its resp
  const p=imageUpdatePage();let alive=true,resolve;p.context.window.ReefImageTags={isCurrent:()=>alive,close(){alive=false}};p.context.tagRequest=()=>new Promise(r=>resolve=r);vm.runInContext('request=()=>tagRequest()',p.context);
  const pending=p.context.window.ReefPrepareImageVersion('web',{id:'p1',host:'remote-one',service:'web',image:'example/web:1.0',candidate:'example/web:2.0',revision:'rev1'});for(let i=0;i<10;i++)await Promise.resolve();alive=false;resolve({json:async()=>({content:'late draft',revision:'rev1'})});await pending;assert.equal(vm.runInContext('dirty',p.context),false);assert.notEqual(p.nodes.get('#editor').value,'late draft');
 });
+test('a failed manual tag validation reports the server error to the dialog and unlocks the editor',async()=>{
+ const p=imageUpdatePage();
+ p.context.window.ReefImageTags={isCurrent:()=>true};
+ vm.runInContext("request=async()=>{throw Error('Proposed Compose configuration is invalid');};",p.context);
+ await assert.rejects(p.context.window.ReefPrepareImageVersion('web',{
+  id:'p1',host:'remote-one',service:'web',image:'example/web:1.0.0',candidate:'example/web:2.0.0',revision:'rev1'
+ }),/Proposed Compose configuration is invalid/);
+ assert.equal(p.nodes.get('#editor').value,'unsaved compose');
+ assert.equal(p.nodes.get('#message').textContent,'');
+ assert.equal(vm.runInContext('inFlight',p.context),false);
+});
 function restartPage(){const p=imageUpdatePage();vm.runInContext("window.reefCapabilities.push('project-restart-v1');projects[0].image_updates={};",p.context);return p;}
 test('Restart project confirms downtime and sends the exact saved revision, host and CSRF',async()=>{
  const p=restartPage();await vm.runInContext("runAction('restart')",p.context);assert.equal(p.context.confirmations.length,1);assert.match(p.context.confirmations[0],/Restart Media on Remote one/);assert.match(p.context.confirmations[0],/including stopped containers.*Downtime/);assert.equal(p.context.calls.length,1);const call=p.context.calls[0];assert.equal(call.host,'remote-one');assert.equal(call.path,'/api/action');for(const [key,value] of Object.entries({action:'restart',id:'p1',revision:'rev1',csrf:'fixture-csrf',confirmed:'yes'}))assert.equal(call.options.body.get(key),value);assert.equal(p.nodes.get('#editor').value,'unsaved compose');
