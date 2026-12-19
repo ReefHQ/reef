@@ -27,6 +27,22 @@ test('status polling preserves unsaved fields and shows delivery failures as tex
  p.change({pending:3,sent:4,dropped:2,last_error:'<script>receiver error</script>'});await p.context.tick();await p.flush();
  assert.equal(p.find('#webhook-url').value,'unsaved URL');assert.equal(p.find('#webhook-format').value,'discord');assert.equal(p.find('#webhook-enabled').checked,false);assert.match(p.find('#webhook-status').textContent,/3 waiting · 4 sent · 2 dropped/);assert.match(p.find('#webhook-status').textContent,/<script>/);
 });
+test('Discord mode is editable, survives polling and is submitted for Discord only',async()=>{
+ const p=page();p.change({format:'discord',discord_mode:'results'});await p.open();
+ const mode=p.find('#webhook-discord-mode'),format=p.find('#webhook-format');
+ assert.equal(mode.value,'results');
+ assert.equal(p.find('#webhook-discord-options').hidden,false);
+ mode.value='all';await p.context.tick();await p.flush();
+ assert.equal(mode.value,'all');
+ await p.find('#webhook-form').listeners.submit({preventDefault(){}});
+ assert.equal(p.calls.at(-1).options.body.get('discord_mode'),'all');
+ format.value='json';format.listeners.change();
+ assert.equal(p.find('#webhook-discord-options').hidden,true);
+ await p.find('#webhook-form').listeners.submit({preventDefault(){}});
+ assert.equal(p.calls.at(-1).options.body.has('discord_mode'),false);
+ format.value='discord';format.listeners.change();
+ assert.equal(mode.value,'all');
+});
 test('cancelled saves and confirmations belonging to a closed panel never write settings',async()=>{
  const p=page();await p.open();p.confirm(async()=>false);await p.find('#webhook-form').listeners.submit({preventDefault(){}});assert.equal(p.calls.filter(r=>r.options).length,0);
  p.confirm(async()=>{p.find('#webhook-close').listeners.click();return true;});await p.find('#webhook-form').listeners.submit({preventDefault(){}});assert.equal(p.calls.filter(r=>r.options).length,0);

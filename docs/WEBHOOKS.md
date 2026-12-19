@@ -37,8 +37,8 @@ destination, regardless of the category selection. Selecting Webhook settings
 controls automatic configuration notifications; it does not suppress a manual test.
 
 Preferences apply instance-wide to Local and remote hosts, for Discord and JSON.
-They filter delivery by event category, including both started and terminal results;
-History retains every action it normally records. Agents continue forwarding their
+They filter delivery by event category. History retains every action it normally
+records, including operation starts. Agents continue forwarding their
 metadata for History. Central Reef durably acknowledges/deduplicates excluded
 remote events, so they do not retry or later reappear when categories are enabled.
 Intentional exclusions do not increase the dropped/failure count or fill the queue.
@@ -56,6 +56,23 @@ For API clients, GET `/api/webhook` returns selected `categories` and labeled
 `categories=project&categories=image` fields. The flag with no category values
 means none; omitting it preserves the saved selection, including for older clients
 or webhook removal. Existing origin/CSRF and global-admin restrictions apply.
+
+## Discord notification mode (v1.1.0)
+
+In **Webhooks**, select **Discord** and choose **Results only** or **All events**.
+Results only is the default, including for existing Discord webhooks that have
+never saved a mode. It skips operation starts and keeps outcomes such as success,
+failure, partial results and unknown outcomes. Monitoring alerts, recovery notices,
+update announcements and console closures still follow your category selection.
+Choose All events to receive operation starts as well. A manual **Send test**
+works in both modes.
+
+The mode applies to Local and remote hosts. JSON receivers keep receiving starts
+and outcomes for their selected categories. You can switch formats and keep the
+saved Discord preference. No agent upgrade is needed.
+
+GET `/api/webhook` returns the saved `discord_mode`. POST save accepts
+`discord_mode=results` or `discord_mode=all`. Omit the field to keep the saved mode.
 
 ## Updates available (v0.31.0)
 

@@ -59,7 +59,14 @@ func (s *Server) webhookSettings(w http.ResponseWriter, r *http.Request) {
 		if r.Form.Get("categories_present") == "yes" {
 			categories = append([]string{}, r.PostForm["categories"]...)
 		}
-		if err := s.webhooks.Configure(notifications.Config{Categories: categories, Enabled: r.Form.Get("enabled") == "true", Format: r.Form.Get("format"), URL: r.Form.Get("url")}, r.Form.Get("clear") == "yes"); err != nil {
+		config := notifications.Config{
+			Categories:  categories,
+			DiscordMode: r.Form.Get("discord_mode"),
+			Enabled:     r.Form.Get("enabled") == "true",
+			Format:      r.Form.Get("format"),
+			URL:         r.Form.Get("url"),
+		}
+		if err := s.webhooks.Configure(config, r.Form.Get("clear") == "yes"); err != nil {
 			http.Error(w, err.Error(), 400)
 			return
 		}
