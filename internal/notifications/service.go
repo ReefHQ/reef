@@ -10,11 +10,17 @@ import (
 	"time"
 )
 
+const (
+	DiscordResults = "results"
+	DiscordAll     = "all"
+)
+
 type Config struct {
-	Categories []string `json:"categories"`
-	Enabled    bool     `json:"enabled"`
-	Format     string   `json:"format"`
-	URL        string   `json:"url"`
+	Categories  []string `json:"categories"`
+	DiscordMode string   `json:"discord_mode"`
+	Enabled     bool     `json:"enabled"`
+	Format      string   `json:"format"`
+	URL         string   `json:"url"`
 }
 type pending struct {
 	Event    Event     `json:"event"`
@@ -37,6 +43,7 @@ type disk struct {
 type View struct {
 	Categories       []string   `json:"categories"`
 	CategoryOptions  []Category `json:"category_options"`
+	DiscordMode      string     `json:"discord_mode"`
 	Enabled          bool       `json:"enabled"`
 	Format           string     `json:"format"`
 	Configured       bool       `json:"configured"`
@@ -60,7 +67,7 @@ type Service struct {
 
 // Unavailable keeps optional notification state failures separate from Docker control.
 func Unavailable(relay bool) *Service {
-	return &Service{relay: relay, persistenceError: true, data: disk{Version: 1, Config: Config{Format: "discord"}, LastError: "Notification state unavailable; inspect the private notification state before reconfiguring"}}
+	return &Service{relay: relay, persistenceError: true, data: disk{Version: 1, Config: Config{Format: "discord", DiscordMode: DiscordResults}, LastError: "Notification state unavailable; inspect the private notification state before reconfiguring"}}
 }
 func (s *Service) Ready() bool { return s.file != "" }
 func Open(state string, relay bool) (*Service, error) {
@@ -80,7 +87,7 @@ func Open(state string, relay bool) (*Service, error) {
 	if err != nil || info.Mode().Perm()&0077 != 0 {
 		return nil, errors.New("Notification state must be private")
 	}
-	s := &Service{file: filepath.Join(dir, "state.json"), relay: relay, data: disk{Version: 1, Config: Config{Format: "discord"}}}
+	s := &Service{file: filepath.Join(dir, "state.json"), relay: relay, data: disk{Version: 1, Config: Config{Format: "discord", DiscordMode: DiscordResults}}}
 	info, err = os.Lstat(s.file)
 	if os.IsNotExist(err) {
 		return s, nil
@@ -105,6 +112,9 @@ func Open(state string, relay bool) (*Service, error) {
 		return nil, categoryErr
 	}
 	s.data.Config.Categories = selected
+	if !validDiscordMode(s.data.Config.DiscordMode) {
+		return nil, errors.New("Invalid saved Discord notification mode")
+	}
 	if s.data.Config.Enabled || s.data.Config.URL != "" {
 		if _, err = validate(s.data.Config); err != nil {
 			return nil, err
@@ -165,8 +175,13 @@ func (s *Service) View() View {
 	if u != nil {
 		destination = u.Host
 	}
-	return View{Categories: effectiveCategories(s.data.Config.Categories), CategoryOptions: CategoryOptions(), Enabled: s.data.Config.Enabled, Format: s.data.Config.Format, Configured: s.data.Config.URL != "", Destination: destination, Pending: len(s.data.Pending), Sent: s.data.Sent, Dropped: s.data.Dropped, LastSuccess: s.data.LastSuccess, LastError: s.data.LastError, PersistenceError: s.persistenceError}
+	return View{Categories: effectiveCategories(s.data.Config.Categories), CategoryOptions: CategoryOptions(), DiscordMode: s.data.Config.DiscordMode, Enabled: s.data.Config.Enabled, Format: s.data.Config.Format, Configured: s.data.Config.URL != "", Destination: destination, Pending: len(s.data.Pending), Sent: s.data.Sent, Dropped: s.data.Dropped, LastSuccess: s.data.LastSuccess, LastError: s.data.LastError, PersistenceError: s.persistenceError}
 }
+
+func validDiscordMode(mode string) bool {
+	return mode == DiscordResults || mode == DiscordAll
+}
+
 func (s *Service) Configure(c Config, clear bool) error {
 	if !s.Ready() {
 		return errors.New("Notification state unavailable; repair its private state and restart Reef")
@@ -181,6 +196,12 @@ func (s *Service) Configure(c Config, clear bool) error {
 		return err
 	}
 	c.Categories = categories
+	if c.DiscordMode == "" {
+		c.DiscordMode = s.data.Config.DiscordMode
+	}
+	if !validDiscordMode(c.DiscordMode) {
+		return errors.New("Choose Results only or All events for Discord")
+	}
 	if c.URL == "" && !clear {
 		c.URL = s.data.Config.URL
 	}
@@ -192,7 +213,7 @@ func (s *Service) Configure(c Config, clear bool) error {
 	if c.Format != "discord" && c.Format != "json" {
 		return errors.New("Choose Discord or JSON format")
 	}
-	if c.Enabled == s.data.Config.Enabled && c.Format == s.data.Config.Format && c.URL == s.data.Config.URL && sameCategories(c.Categories, s.data.Config.Categories) {
+	if c.Enabled == s.data.Config.Enabled && c.Format == s.data.Config.Format && c.URL == s.data.Config.URL && c.DiscordMode == s.data.Config.DiscordMode && sameCategories(c.Categories, s.data.Config.Categories) {
 		return nil
 	}
 	old := s.data

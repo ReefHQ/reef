@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — publication pending
+
+- Default Discord webhooks to Results only, with All events available in Webhooks. Keep outcomes, monitoring alerts, recovery notices and update announcements subject to the selected categories. History and JSON receivers still receive operation starts.
+
 ## 1.0.1 — publication pending
 
 - Show tag review progress and Compose or registry validation errors inside the tag browser. Keep the chosen tag available for retry after a failed review.

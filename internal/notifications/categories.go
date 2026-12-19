@@ -59,5 +59,11 @@ func effectiveCategories(selected []string) []string {
 func sameCategories(a, b []string) bool { return (a == nil) == (b == nil) && slices.Equal(a, b) }
 func (c Config) accepts(e Event) bool {
 	// A user-requested delivery test always checks the saved destination.
-	return e.Scope == "webhook" && e.Action == "test" || c.Categories == nil || slices.Contains(c.Categories, e.Scope)
+	if e.Scope == "webhook" && e.Action == "test" {
+		return true
+	}
+	if c.Format == "discord" && c.DiscordMode == DiscordResults && e.Status == "started" {
+		return false
+	}
+	return c.Categories == nil || slices.Contains(c.Categories, e.Scope)
 }

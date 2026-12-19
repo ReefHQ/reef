@@ -19,6 +19,7 @@ func TestWebhookCategoryAPIKeepsLegacyPreferencesHistoryAndExplicitTest(t *testi
 	post := func(values url.Values) int {
 		return call(s.Handler(), "POST", "/api/webhook", values.Encode(), "http://reef.test", cookie).Code
 	}
+	form.Set("discord_mode", "all")
 	if status := post(form); status != 200 {
 		t.Fatal(status)
 	}
@@ -37,7 +38,8 @@ func TestWebhookCategoryAPIKeepsLegacyPreferencesHistoryAndExplicitTest(t *testi
 	}
 	form.Del("categories")
 	form.Del("url")
-	if post(form) != 200 || len(s.webhooks.View().Categories) != 0 {
+	form.Del("discord_mode")
+	if post(form) != 200 || len(s.webhooks.View().Categories) != 0 || s.webhooks.View().DiscordMode != notifications.DiscordAll {
 		t.Fatal("Explicit empty selection not saved")
 	}
 	form.Del("categories_present")
@@ -54,6 +56,11 @@ func TestWebhookCategoryAPIKeepsLegacyPreferencesHistoryAndExplicitTest(t *testi
 		t.Fatal("Invalid selection accepted")
 	}
 	form.Set("categories", "project")
+	form.Set("discord_mode", "invalid")
+	if post(form) != 400 || s.webhooks.View().DiscordMode != notifications.DiscordAll {
+		t.Fatal("Invalid Discord mode changed settings")
+	}
+	form.Del("discord_mode")
 	form.Set("csrf", "wrong")
 	if post(form) != 403 {
 		t.Fatal("Missing CSRF protection")

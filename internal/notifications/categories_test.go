@@ -32,11 +32,12 @@ func TestCategorySelectionPersistsAndLegacyStateDefaultsToAll(t *testing.T) {
 	var cfg map[string]json.RawMessage
 	json.Unmarshal(legacy["config"], &cfg)
 	delete(cfg, "categories")
+	delete(cfg, "discord_mode")
 	legacy["config"], _ = json.Marshal(cfg)
 	raw, _ = json.Marshal(legacy)
 	os.WriteFile(s.file, raw, 0600)
 	reopened, err := Open(filepath.Dir(filepath.Dir(s.file)), false)
-	if err != nil || len(reopened.View().Categories) != len(actions) {
+	if err != nil || len(reopened.View().Categories) != len(actions) || reopened.View().DiscordMode != DiscordResults {
 		t.Fatal(err)
 	}
 	for _, selection := range [][]string{{"image", "project"}, {}} {
@@ -69,6 +70,59 @@ func TestCategorySelectionPersistsAndLegacyStateDefaultsToAll(t *testing.T) {
 	view.Categories[0] = "image"
 	if s.View().Categories[0] != "project" {
 		t.Fatal("Caller mutated saved preferences")
+	}
+}
+func TestDiscordResultsOnlyFiltersStartsFromLocalAndRemote(t *testing.T) {
+	s := fixture(t)
+	config := Config{Enabled: true, Format: "discord", URL: "https://discord.com/api/webhooks/123/fixture"}
+	if err := s.Configure(config, false); err != nil {
+		t.Fatal(err)
+	}
+	s.Emit(New("project", "apply", "started", "", "local project"))
+	remoteStart := New("project", "apply", "started", "", "remote project")
+	remoteResult := New("project", "apply", "partial", "", "remote project")
+	if err := s.Accept("remote", "Remote", []Event{remoteStart, remoteResult}); err != nil {
+		t.Fatal(err)
+	}
+	s.Emit(New("project", "apply", "completed", "", "local project"))
+	s.Emit(New("monitor", "unhealthy", "failed", "", "container"))
+	s.Emit(New("monitor", "unhealthy", "completed", "", "container"))
+	s.Emit(New("project", "apply", "unknown", "", "local project"))
+	s.Emit(New("webhook", "test", "completed", "", "test"))
+	var statuses []string
+	for _, event := range s.Batch() {
+		statuses = append(statuses, event.Status)
+	}
+	if want := []string{"partial", "completed", "failed", "completed", "unknown", "completed"}; !reflect.DeepEqual(statuses, want) || s.View().Dropped != 0 {
+		t.Fatal(statuses, s.View())
+	}
+
+	config.DiscordMode = DiscordAll
+	if err := s.Configure(config, false); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := Open(filepath.Dir(filepath.Dir(s.file)), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.DiscordMode = ""
+	if err := reopened.Configure(config, false); err != nil || reopened.View().DiscordMode != DiscordAll {
+		t.Fatal(err, reopened.View())
+	}
+	if err := reopened.Accept("remote", "Remote", []Event{remoteStart}); err != nil || reopened.View().Pending != 0 {
+		t.Fatal("Filtered start was replayed", err, reopened.View())
+	}
+	reopened.Emit(New("project", "apply", "started", "", "local project"))
+	if reopened.View().Pending != 1 {
+		t.Fatal("All events discarded a new start", reopened.View())
+	}
+	config = Config{Enabled: true, Format: "json", URL: "https://receiver.invalid", DiscordMode: DiscordResults}
+	if err := reopened.Configure(config, false); err != nil {
+		t.Fatal(err)
+	}
+	reopened.Emit(New("project", "apply", "started", "", "local project"))
+	if reopened.View().Pending != 1 {
+		t.Fatal("Discord mode affected JSON delivery", reopened.View())
 	}
 }
 func TestCategoriesFilterLocalAndRemoteWithoutDroppingOutboxOrTestEvents(t *testing.T) {

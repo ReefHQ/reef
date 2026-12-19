@@ -109,6 +109,9 @@ in Webhooks; your full action History stays available in Reef. **Updates availab
 can notify you about project images and newer Reef versions while the interface is
 closed. Each unchanged update is remembered across restarts. [Webhook setup](docs/WEBHOOKS.md)
 
+Starting in **1.1.0**, Discord defaults to **Results only**. Switch to
+**All events** in Webhooks if you also want operation starts.
+
 **A newer Reef on the horizon?** The header lets you know when a newer stable
 version is tagged on GitHub. Open **Reef updates** for the changelog and last check;
 global administrators can also **Check now**. Checks run at startup and every six
